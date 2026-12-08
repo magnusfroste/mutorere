@@ -1,5 +1,5 @@
 /* Mū tōrere – offline efter första besöket. */
-const CACHE = 'varlden-mutorere-v1';
+const CACHE = 'varlden-mutorere-v2';
 const ASSETS = [
   './', 'index.html', 'ram.css', 'ram.js', 'spel.js', 'kotten.js', 'kotten/hej-utan.svg',
   'sma-ljud.js', 'larare.html', 'manifest.webmanifest', 'icon-180.png', 'icon-512.png'
