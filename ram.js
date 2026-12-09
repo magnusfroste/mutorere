@@ -52,6 +52,34 @@
     for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)); var t = a[i]; a[i] = a[j]; a[j] = t; }
     return a;
   }
+  /* ---------------- dubbeltryck ----------------
+     Ett andra tryck på samma ruta (eller samma ställe utanför brädet) inom 450 ms räknas inte:
+     en pjäs som väljs och genast släpps, ett drag som görs två gånger, en knapp som dyker upp
+     under fingret. Tryck på brädet medan Kotten tänker räknas inte heller. När brädet eller ett
+     kort ändras av sig själv (Kotten har dragit, slutkortet kommer) räknas inga tryck alls på
+     450 ms – sparr(). */
+  var SPARR = 450, sparrTill = 0, senastTryck = null, stoppaKlick = false;
+  function sparr(ms) { sparrTill = Date.now() + (ms || SPARR); }
+  document.addEventListener('pointerdown', function (e) {
+    var t = e.target && e.target.closest && e.target.closest('button, [data-g], [data-cell]');
+    if (!t) return;
+    var nu = Date.now(), ruta = t.hasAttribute('data-cell') ? +t.getAttribute('data-cell') : null, f = senastTryck;
+    var igen = f && nu - f.t < SPARR && (ruta !== null && f.ruta !== null ? ruta === f.ruta :
+      Math.abs(e.clientX - f.x) < 40 && Math.abs(e.clientY - f.y) < 40);
+    if (nu < sparrTill || igen || (ruta !== null && (G.tanker || arKotten()))) {
+      stoppaKlick = true;
+      e.stopImmediatePropagation(); e.preventDefault();
+      return;
+    }
+    stoppaKlick = false;
+    senastTryck = { t: nu, x: e.clientX, y: e.clientY, ruta: ruta };
+  }, true);
+  document.addEventListener('click', function (e) {
+    var stopp = stoppaKlick;
+    stoppaKlick = false;
+    if (stopp && e.detail) { e.stopImmediatePropagation(); e.preventDefault(); }
+  }, true);
+
   function nyckel(m) { return (m.sel === null || m.sel === undefined ? '*' : m.sel) + '>' + m.to; }
   function lika(a, b) { return a && b && nyckel(a) === nyckel(b); }
 
@@ -144,7 +172,7 @@
         '<details class="vuxen"><summary>För dig som är vuxen</summary>' + S.vuxen +
           '<p><a href="larare.html">Lärarsida: regler, Lgr22 och källor</a></p>' +
           '<p><a href="https://www.skolappar.org/app/mutorere">Mer om appen på Skolappar</a></p></details>' +
-        '<footer class="fot">Version 1 · uppdaterad 2026-12-08</footer>' +
+        '<footer class="fot">Version 2 · uppdaterad 2026-12-09</footer>' +
       '</section>' +
       '<section id="varld" class="skarm" hidden>' + varldHtml(k) + '</section>' +
       '<section id="val" class="skarm" hidden></section>' +
@@ -290,7 +318,7 @@
       var t0 = Date.now();
       var m = aiDrag(G.st, G.niva);
       var vanta = Math.max(0, 550 - (Date.now() - t0));
-      G.aiTimer = setTimeout(function () { G.aiTimer = null; G.tanker = false; if (m) gorDrag(m, true); }, vanta);
+      G.aiTimer = setTimeout(function () { G.aiTimer = null; G.tanker = false; if (m) gorDrag(m, true); sparr(); }, vanta);
     }, 60);
   }
 
@@ -340,7 +368,7 @@
         G.aiTimer = setTimeout(function () {
           G.tanker = false; G.hist.push(G.st); G.forra = G.st; G.st = S.gor(G.st, md); G.senast = md;
           ljud(md.tag && md.tag.length ? 'stjarna' : 'plats');
-          G.lekKlar = true; G.bubbla = L.bra || 'Bra!'; render(); animera();
+          G.lekKlar = true; G.bubbla = L.bra || 'Bra!'; render(); animera(); sparr();
         }, 700);
         return;
       }
@@ -390,7 +418,7 @@
       '<div class="rad"><button class="stor kotten" data-g="igen">Spela igen</button>' +
       (G.lage === 'kotten' ? '<button class="stor tva" data-g="byt">Byt sida</button>' : '') +
       '<button class="stor lar" data-g="meny">Meny</button></div></div>';
-    setTimeout(function () { if (G.slut) { k.hidden = false; ritaKotten($('.kotten-slut'), 84); ljud(r.vinnare === G.mig || G.lage !== 'kotten' ? 'stjarna' : 'plats'); } }, 650);
+    setTimeout(function () { if (G.slut) { k.hidden = false; sparr(); ritaKotten($('.kotten-slut'), 84); ljud(r.vinnare === G.mig || G.lage !== 'kotten' ? 'stjarna' : 'plats'); } }, 650);
     render();
   }
 
