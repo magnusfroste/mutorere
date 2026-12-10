@@ -61,9 +61,11 @@
   var SPARR = 450, sparrTill = 0, senastTryck = null, stoppaKlick = false;
   function sparr(ms) { sparrTill = Date.now() + (ms || SPARR); }
   document.addEventListener('pointerdown', function (e) {
-    var t = e.target && e.target.closest && e.target.closest('button, [data-g], [data-cell]');
+    var t = e.target && e.target.closest && e.target.closest('button, [data-g], .brade');
     if (!t) return;
-    var nu = Date.now(), ruta = t.hasAttribute('data-cell') ? +t.getAttribute('data-cell') : null, f = senastTryck;
+    var ruta = t.classList.contains('brade') ? rutaVid(e.clientX, e.clientY) : null;
+    if (t.classList.contains('brade') && ruta === null) return;
+    var nu = Date.now(), f = senastTryck;
     var igen = f && nu - f.t < SPARR && (ruta !== null && f.ruta !== null ? ruta === f.ruta :
       Math.abs(e.clientX - f.x) < 40 && Math.abs(e.clientY - f.y) < 40);
     if (nu < sparrTill || igen || (ruta !== null && (G.tanker || arKotten()))) {
@@ -79,6 +81,29 @@
     stoppaKlick = false;
     if (stopp && e.detail) { e.stopImmediatePropagation(); e.preventDefault(); }
   }, true);
+
+  /* A tap on the board is for the cell whose centre is nearest, within the cell's own reach
+     (geo.hit) or TRYCK_PX on the screen, whichever is larger: a child's fingertip needs about
+     44 px even where the squares are smaller (Tablut on a phone). The nearest cell wins, so two
+     cells never share a spot and a tap between two cells never goes to a third one further away. */
+  var TRYCK_PX = 24;
+  function rutaVid(x, y) {
+    var b = $('.brade');
+    if (!b || !G.st || G.skarm !== 'spel') return null;
+    var ctm = b.getScreenCTM();
+    if (!ctm) return null;
+    var pt = b.createSVGPoint(); pt.x = x; pt.y = y;
+    var p = pt.matrixTransform(ctm.inverse());
+    var r = Math.max(S.geometri(G.st).hit, TRYCK_PX / (Math.sqrt(ctm.a * ctm.a + ctm.b * ctm.b) || 1));
+    var best = null, bd = r * r;
+    for (var c = 0, n = S.celler(G.st); c < n; c++) {
+      var q = S.pos(G.st, c);
+      if (!q) continue;
+      var dx = q[0] - p.x, dy = q[1] - p.y, d = dx * dx + dy * dy;
+      if (d < bd) { bd = d; best = c; }
+    }
+    return best;
+  }
 
   function nyckel(m) { return (m.sel === null || m.sel === undefined ? '*' : m.sel) + '>' + m.to; }
   function lika(a, b) { return a && b && nyckel(a) === nyckel(b); }
@@ -172,7 +197,7 @@
         '<details class="vuxen"><summary>För dig som är vuxen</summary>' + S.vuxen +
           '<p><a href="larare.html">Lärarsida: regler, Lgr22 och källor</a></p>' +
           '<p><a href="https://www.skolappar.org/app/mutorere">Mer om appen på Skolappar</a></p></details>' +
-        '<footer class="fot">Version 2 · uppdaterad 2026-12-09</footer>' +
+        '<footer class="fot">Version 3 · uppdaterad 2026-12-10</footer>' +
       '</section>' +
       '<section id="varld" class="skarm" hidden>' + varldHtml(k) + '</section>' +
       '<section id="val" class="skarm" hidden></section>' +
@@ -192,8 +217,8 @@
     ritaKotten($('.kotten-stor'), 96);
     document.getElementById('app').addEventListener('click', klick);
     $('.brade').addEventListener('pointerdown', function (e) {
-      var t = e.target.closest('[data-cell]');
-      if (t) { e.preventDefault(); tryck(+t.getAttribute('data-cell')); }
+      var c = rutaVid(e.clientX, e.clientY);
+      if (c !== null) { e.preventDefault(); tryck(c); }
     });
   }
 
@@ -605,6 +630,11 @@
     /* the move Kotten would choose here, as a key */
     forslag: function (niva) { var m = aiDrag(G.st, niva || 'klurig'); return m ? nyckel(m) : null; },
     tryck: function (c) { tryck(c); return hook.state(); },
+    /* the cell a tap at (x, y) on the screen is for, null for none */
+    hit: function (x, y) {
+      var e = document.elementFromPoint(x, y);
+      return e && e.closest('.brade') ? rutaVid(x, y) : null;
+    },
     nasta: function () { nastaLektion(); return hook.state(); },
     /* the move the tutorial step asks for (first legal move it accepts) */
     lektionsDrag: function () {
