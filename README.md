@@ -1,12 +1,28 @@
 # Mū tōrere
 
-The Māori game linked to Ngāti Porou (Aotearoa New Zealand) as a school app in the series
-**Världens spel**. Swedish text, for fk–åk 6. Plain HTML/CSS/JS, no build step, no requests at run time,
-works offline (`sw.js`). Meant for `https://mutorere.skolappar.org/`.
+Mū tōrere är ett spel från Aotearoa Nya Zeeland som förknippas med Ngāti Porou. Flytta till det tomma stället och stäng in den andra! Lär dig steg för steg, spela mot Kotten eller en kompis. För fk–åk 6, fungerar offline.
 
-The app marks plainly that a pre-contact origin is debated (Te Ara). Names are written with tohutō
-(Mū tōrere, Māori, Ngāti Porou, pūtahi, kāwai). The text has not been reviewed by a Māori institution;
-the teacher page suggests Te Ara / Te Papa or a Māori educator.
+![Mū tōrere](https://www.skolappar.org/images/d9486d9d22415072ac01a60f094aadb3.png)
+
+**Spela:** https://mutorere.skolappar.org · **På Skolappar:** [skolappar.org/app/mutorere](https://www.skolappar.org/app/mutorere) · öppen källkod (MIT)
+
+## Läroplanen
+
+Mū tōrere är gjord efter svensk läroplan (Lgr22) men är ännu inte kopplad till ett visst centralt innehåll på Skolappar.
+
+## Om Skolappar
+
+Mū tōrere är en av apparna på [Skolappar](https://www.skolappar.org) – enkla pedagogiska appar som föräldrar bygger för att göra lärande tillgängligt för alla barn. Apparna följer svensk läroplan (Lgr22), är gratis att använda och är öppen källkod. Mū tōrere körs på [Shipholm](https://shipholm.com), som driftar appar på servrar i EU.
+
+## Kör lokalt
+
+Vanlig HTML, CSS och JavaScript utan byggsteg. Servera mappen med valfri webbserver:
+
+```bash
+python3 -m http.server 8080
+```
+
+Det finns också en `Dockerfile` för att köra appen i en container.
 
 ## Rules as the app plays them
 
@@ -38,3 +54,13 @@ can draw against it but not win.
 The texts, rules and structure were written with AI (Claude) when the game was built, from the sources
 on the teacher page, and ship ready in the app. Kotten's play is computed in the browser; no AI service
 is called while a child plays and no child's data leaves the device.
+
+## Bygg en egen app
+
+Koppla din AI-agent (Claude, ChatGPT, Cursor med flera) till `https://www.skolappar.org/mcp`. Agenten får byggguiden, färdiga startmallar, maskoten Kotten och kontrollerna, och den skickar in den färdiga appen för granskning.
+
+Appen kan publiceras var som helst med en publik https-adress. [Shipholm](https://shipholm.com) är gjort för det: agenten publicerar i ett steg, varje push till `main` blir en ny version och appen körs i Europa.
+
+## Licens
+
+Koden är öppen källkod under MIT-licensen – se [LICENSE](LICENSE).
